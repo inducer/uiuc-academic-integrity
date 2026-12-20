@@ -50,7 +50,7 @@ body: |
 
     {% if Number_of_contextual_requests %}
     You will be able to see availability information for other participants
-    in the hearing as part of this interface. Please ensure that there is
+    in the hearing as part of this interface if available. Please ensure that there is
     at least an hour of overlap between your availability and that of
     the other participants.{{" "}}
     {%- endif -%}
