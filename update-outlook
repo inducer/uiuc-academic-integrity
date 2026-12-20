@@ -39,7 +39,7 @@ def get_cal_token() -> str:
     from xdg_base_dirs import xdg_cache_home
     cache_file = xdg_cache_home() / "appeals-cal-token-cache.bin"
     try:
-        with open(cache_file) as inf:
+        with open(cache_file, encoding="utf-8") as inf:
             cache_data = inf.read()
     except FileNotFoundError:
         pass
@@ -73,7 +73,7 @@ def get_cal_token() -> str:
                    )
 
     if cache.has_state_changed:
-        with open(cache_file, "w") as outf:
+        with open(cache_file, "w", encoding="utf-8") as outf:
             outf.write(cache.serialize())
 
     assert isinstance(cal_access_token, str)
@@ -275,7 +275,7 @@ def main():
     parser_update_hearing.set_defaults(func=update_hearing)
 
     args = parser.parse_args()
-    with open(args.grist_api_key) as inf:
+    with open(args.grist_api_key, encoding="utf-8") as inf:
         grist_api_key = inf.read().strip()
 
     cal_client = MSCalendarClient(get_cal_token())
