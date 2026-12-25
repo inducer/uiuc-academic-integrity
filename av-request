@@ -15,6 +15,8 @@ from pathlib import Path
 import typed_argparse as tap
 from pygrist_mini import GristClient
 
+from zoneinfo import ZoneInfo
+
 
 def get_current_school_year_id(grist: GristClient) -> int:
     year, = grist.sql("select id from School_years"
@@ -38,6 +40,8 @@ class CreateArgs(CommonArgs):
     days: int = tap.arg("-d", default=5)
 
     cases: list[int] | None = tap.arg("-c", default=None)
+
+    timezone: str = tap.arg(metavar="TZ")
 
 
 class UpdateArgs(CommonArgs):
@@ -127,6 +131,8 @@ def complete_case_based_requests(
 def create_av_request(args: CreateArgs):
     grist = get_grist_client(args)
 
+    tz = ZoneInfo(args.timezone)
+
     rg_id, = grist.add_records("Availability_request_groups", [{
                       "Description": args.name,
                       "Request_school_year": get_current_school_year_id(grist),
@@ -142,9 +148,9 @@ def create_av_request(args: CreateArgs):
                  # a shared tzinfo is incorrect because it incorporates the DST offset,
                  # which may change from one day to the next.
                  "Start": datetime.datetime.combine(
-                            date, datetime.time(9)).astimezone(None).timestamp(),
+                            date, datetime.time(9), tz).timestamp(),
                  "End": datetime.datetime.combine(
-                            date, datetime.time(17)).astimezone(None).timestamp(),
+                            date, datetime.time(17),tz).timestamp(),
 
                  "Allow_partial": True,
              })
